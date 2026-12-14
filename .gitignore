@@ -5,3 +5,5 @@
 *Solution/
 
 *.pbm
+
+*output*.txt
