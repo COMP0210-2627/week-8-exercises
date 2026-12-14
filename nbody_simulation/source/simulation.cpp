@@ -3,8 +3,7 @@
 #include <vector>
 #include <cmath>
 #include "VecUtils.hpp"
-#include "ArrayOfStructures.hpp"
-#include "StructureOfArrays.hpp"
+#include "ParticleSet.hpp"
 #include <string>
 #include <fstream>
 
@@ -70,23 +69,14 @@ int main()
 {
     // Set up randomised initial conditions
     size_t steps = 10000;
-    Timer timer;
-    
-    // AoS implementation
-    std::vector<Particle<real, 2>> particles = RandomDistribution<real,2>(512, 385, {0,0}, {100,100});
-    timer.reset();
-    std::vector<std::vector<array<real,2>>> snapshots = sim_AoS(particles, steps, 0.01f, 50);
-    double t = timer.elapsed();
-    std::cout << "Simulation time (AoS) = " << t << std::endl;
-    save_snapshots(snapshots, "outputAOS.txt");
+    ParticleSet<real, 2> particleSet = RandomSet<real,2>(512, 385, {0,0}, {100,100});
 
-    // SoA implementation
-    // ParticleSet<real, 2> particleSet = RandomSet<real,2>(512, 385, {0,0}, {100,100});
-    // timer.reset();
-    // auto snapshots2 = sim_SoA(particleSet, steps, 0.01f, 10);
-    // double t2 = timer.elapsed();
-    // std::cout << "Simulation time (SoA) = " << t2 << std::endl;
-    // save_snapshots(snapshots2, "outputSOA.txt");
+    Timer timer;
+    timer.reset();
+    auto snapshots = sim_SoA(particleSet, steps, 0.01f, 10);
+    double t = timer.elapsed();
+    std::cout << "Simulation time = " << t << std::endl;
+    save_snapshots(snapshots, "output.txt");
 
     return 0;
 }

@@ -4,6 +4,8 @@
 #include <vector>
 #include <array>
 #include "omp.h"
+#include "Physics.hpp"
+#include <random>
 
 using std::array;
 
@@ -47,33 +49,18 @@ public:
     void calculate_accelerations()
     {
         // reset accelerations
-        for(size_t i = 0; i < n_particles; i++)
+        for (size_t i = 0; i < n_particles; i++)
         {
-            acc[i] = zero<REAL,Ndim>();
+            acc[i] = zero<REAL, Ndim>();
         }
 
-        // accumulate forces using manual reduction
-        #pragma omp parallel
+        for (size_t i = 0; i < n_particles; i++)
         {
-            int thread = omp_get_thread_num();
-
-            #pragma omp for schedule(dynamic)
-            for (size_t i = 0; i < n_particles; i++)
+            for (size_t j = i + 1; j < n_particles; j++)
             {
-                for (size_t j = i + 1; j < n_particles; j++)
-                {
-                    vec force = inv_sqr_distance_softened(pos[i], pos[j]);
-                    acc_buffers[thread][i] += force * mass[j];
-                    acc_buffers[thread][j] -= force * mass[i];
-                }
-            }
-
-            #pragma omp critical
-            {
-                for(size_t i = 0; i < n_particles; i++)
-                {
-                    acc[i] += acc_buffers[thread][i];
-                }
+                vec force = inv_sqr_distance_softened(pos[i], pos[j]);
+                acc[i] += force * mass[j];
+                acc[j] -= force * mass[i];
             }
         }
     }
